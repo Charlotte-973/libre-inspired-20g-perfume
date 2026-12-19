@@ -29,7 +29,44 @@ Patch test inside your elbow for 24 hours before wearing; skip if it itches or r
 """
 
 
+# Structured copy of the same amounts, kept beside the recipe text so the
+# gram amounts can be checked by code instead of by eye. Each value is the
+# weighable amount for one ingredient in the finished 20 g bottle, and the
+# groups mirror the top, heart, base and carrier lines above.
+AMOUNTS_G = {
+    "lavender oil (top)": 0.60,
+    "mandarin oil": 0.40,
+    "blackcurrant bud absolute": 0.10,
+    "petitgrain oil": 0.20,
+    "lavender absolute (heart)": 0.30,
+    "orange blossom absolute": 0.50,
+    "jasmine absolute": 0.30,
+    "synthetic musk": 0.40,
+    "vanilla absolute": 0.30,
+    "cedarwood oil": 0.20,
+    "ambergris accord": 0.10,
+    "perfumer's alcohol": 16.60,
+}
+
+
+def check_total() -> float:
+    """Return the summed batch weight, refusing a recipe that is not 20 g.
+
+    Weighing note for a beginner: tare the jar on the scale, add one
+    ingredient at a time, and tare again before the next, so a small
+    overshoot in one ingredient never hides inside the running total.
+    The smallest single amount here is 0.10 g, ten steps of a 0.01 g
+    scale, which keeps every addition readable rather than guessed.
+    """
+    total = round(sum(AMOUNTS_G.values()), 2)
+    if total != 20.00:
+        raise ValueError("recipe amounts sum to %.2f g, not 20.00 g" % total)
+    return total
+
+
 def main() -> None:
+    # Fail loudly before writing anything if the amounts ever drift.
+    check_total()
     os.umask(0o022)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
